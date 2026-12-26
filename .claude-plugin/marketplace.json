@@ -1,0 +1,13 @@
+{
+  "name": "fewer-steps",
+  "description": "Claude Code solves the same task in fewer steps: it is shown where to look, and tests run after each change",
+  "owner": {
+    "name": "fewer-steps contributors"
+  },
+  "plugins": [
+    {
+      "name": "fewer-steps",
+      "source": "./"
+    }
+  ]
+}

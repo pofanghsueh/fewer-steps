@@ -1,0 +1,9 @@
+{
+  "name": "fewer-steps",
+  "version": "0.1.0",
+  "description": "Claude Code solves the same task in fewer steps: it is shown where to look, and tests run after each change",
+  "author": {
+    "name": "fewer-steps contributors"
+  },
+  "license": "MIT"
+}

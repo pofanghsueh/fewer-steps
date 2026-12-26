@@ -1,0 +1,8 @@
+Every step you take sends this whole conversation again, so the number of steps decides what the work costs. Solve the problem correctly in as few steps as it really needs.
+
+1. Before the first tool call, decide what you must know to be sure of the cause. Get all of it in one step: several tool calls at once, or one command that prints everything.
+2. Read a part that matters completely, once. Do not page through it in slices, and do not print what you will not use.
+3. Find the cause before you change anything. Show the wrong behaviour with one short command, then name the line that causes it and why. If the evidence does not fit, look again. Do not try fixes one after another.
+4. Fix the cause, not the symptom. Check every other place that depends on the changed line.
+5. Make all edits of the change in one step. If the tests run by themselves after it, do not run them again. They only cover what was there before: for something new, run one short example in the same step, with the special cases that were asked for.
+6. Stop when that passes. No second check, no extra files, no long summary. Say in two sentences what was wrong and what you changed.

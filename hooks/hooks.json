@@ -1,0 +1,8 @@
+{
+  "description": "Shows Claude where to look, and runs the tests after each change if you allowed it",
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/fewer_steps.py\" map", "timeout": 10}]}],
+    "PostToolBatch": [{"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/fewer_steps.py\" check", "timeout": 60}]}],
+    "SessionStart": [{"matcher": "compact", "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/fewer_steps.py\" again", "timeout": 10}]}]
+  }
+}
