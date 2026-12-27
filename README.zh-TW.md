@@ -117,8 +117,10 @@ Claude    完成
 ```
 git clone https://github.com/pofanghsueh/fewer-steps
 cd 你的專案
-python3 ../fewer-steps/scripts/compare.py "修正帳單頁面的總金額" --model opus
+python3 ../fewer-steps/scripts/compare.py "修正帳單頁面的總金額" --model claude-opus-5-6
 ```
+
+請寫出完整的模型名稱。只寫 `opus` 時，Claude Code 可能會用另一個版本：在我們的電腦上跑的是 Opus 5.5，不是 5.6。
 
 開始前會先問你，因為它會用到你的額度：同一個任務跑 4 次，加上 `--times 1` 則是 2 次。你的專案不會被改動。最後會印出一張不含私人資料的表格。也請看一下實際的修改內容，再[把結果傳給我們](https://github.com/pofanghsueh/fewer-steps/issues/new?template=result.md)。
 
@@ -131,5 +133,7 @@ python3 ../fewer-steps/scripts/compare.py "修正帳單頁面的總金額" --mod
 ## 測試
 
 `python3 -m unittest discover -s tests` 使用自製的專案和假的 Claude Code，不需要帳號。
+
+這個外掛是和 Claude Code 一起做的，上面的測試也有 Claude 幫忙執行。
 
 MIT 授權。
