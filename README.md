@@ -117,8 +117,10 @@ Try it on your own project with a task you really have. This gives Claude the sa
 ```
 git clone https://github.com/pofanghsueh/fewer-steps
 cd your-project
-python3 ../fewer-steps/scripts/compare.py "Fix the wrong total on the invoice page" --model opus
+python3 ../fewer-steps/scripts/compare.py "Fix the wrong total on the invoice page" --model claude-opus-5-6
 ```
+
+Please write the full name of the model. With `opus` alone, Claude Code may pick another version: here it ran Opus 5.5, not 5.6.
 
 It asks before it starts, because it uses your limit: 4 runs of the task, or 2 with `--times 1`. Your project is not changed. At the end it prints a table without private data. Please look at the changes too, and [send the result](https://github.com/pofanghsueh/fewer-steps/issues/new?template=result.md).
 
@@ -131,5 +133,7 @@ It asks before it starts, because it uses your limit: 4 runs of the task, or 2 w
 ## Tests
 
 `python3 -m unittest discover -s tests` uses made-up projects and a stand-in for Claude Code. No account is needed.
+
+This plugin was built together with Claude Code, which also helped to run the tests above.
 
 MIT license.
