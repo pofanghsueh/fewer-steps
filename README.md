@@ -1,8 +1,8 @@
 # Fewer steps
 
-**Claude Code solves the same task in about half the steps, for less money.** [中文](README.zh-TW.md)
+**Claude Code solves the same task in fewer steps, for less money.** [中文](README.zh-TW.md)
 
-**Early version.** So far only tested on small and middle-sized projects, with Haiku and Sonnet, on one Pro account. If you use Max, Opus or a large project, [please test it](#help-us-test-it). Bad results help just as much.
+**Early version.** So far only tested on small and middle-sized projects, with Haiku, Sonnet and Opus, on one Pro account. If you use Max or have a large project, [please test it](#help-us-test-it). Bad results help just as much.
 
 Every step of an AI agent sends the whole conversation again. So the most expensive waste is not a long answer. It is a step that was not needed. In our tests Claude used most of its steps to look for the right place in the code and to run the tests. This plugin saves those:
 
@@ -41,7 +41,7 @@ Tests that failed before the change are not blamed on it. If all tests take long
 
 ## What was tested
 
-26 December 2026, Claude Code 2.1.353. 32 tasks that Claude could not know, such as "It seems to happen only with some sizes, but I could not find out which". A task counts as solved when hidden tests pass. The rules were written before each round. This is the last round, with 9 new tasks in Python and JavaScript, each run 3 times with Haiku and once with Sonnet:
+26 and 27 December 2026, Claude Code 2.1.353. 32 tasks that Claude could not know, such as "It seems to happen only with some sizes, but I could not find out which". A task counts as solved when hidden tests pass. The rules were written before each round. This is the last round, with 9 new tasks in Python and JavaScript, each run 3 times with Haiku, once with Sonnet and twice with Opus:
 
 | | Solved | Cost of a typical task | Total cost | Steps |
 |---|---|---|---|---|
@@ -51,13 +51,17 @@ Tests that failed before the change are not blamed on it. If all tests take long
 | **Sonnet 5.5**, nothing added | 8 of 9 | 100% | 100% | 7.6 |
 | with fewer-steps | **9 of 9** | **92%** | 73% | 4.6 |
 | with ponytail 5.4.0 | 9 of 9 | 94% | 91% | 8.7 |
+| **Opus 5.6**, nothing added | 18 of 18 | 100% | 100% | 6.5 |
+| with fewer-steps | **18 of 18** | **72%** | 72% | 4.4 |
 
 - **Expect the typical task, not the total.** In the total for Haiku, two very expensive runs without the plugin make the saving look larger than it is.
-- Over all three rounds 97 of 108 runs without the plugin were solved, and 98 of 108 with it. The first two rounds used a prototype.
-- The larger the model, the smaller the saving: Sonnet needs fewer steps to begin with.
+- With Opus every one of the 9 tasks was cheaper, by 13 to 48%. Fixing mistakes mostly saved more than adding features. Claude read half as much code. ponytail was not tested with Opus.
+- Over all rounds 115 of 126 runs without the plugin were solved, and 116 of 126 with it. The first two rounds used a prototype.
+- Sonnet ran each task only once, so its 92% is the least certain number here.
+- Part of each price is the same with and without the plugin: the system prompt of Claude Code, about a quarter of the price with Opus. In a longer conversation that part is smaller, but the plugin only shows the way for the first task.
 - [ponytail](https://github.com/DietrichGebert/ponytail) mainly makes Claude write less code. Our tasks need little code, so they do not show its strength.
 
-**What we do not know.** These were small and middle-sized projects with fast tests, one task per conversation, and Claude solved nearly all of them anyway. So we cannot say how the plugin does on really hard tasks, in long conversations, in very large projects, or with Opus. Go, Rust and other languages are supported but were not tested with Claude.
+**What we do not know.** These were small and middle-sized projects with fast tests, one task per conversation, and Claude solved nearly all of them anyway. So we cannot say how the plugin does on really hard tasks, in long conversations, or in very large projects. Go, Rust and other languages are supported but were not tested with Claude.
 
 ## Help us test it
 
