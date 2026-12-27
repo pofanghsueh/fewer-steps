@@ -1,7 +1,7 @@
 ---
 name: tests
 description: Lets fewer-steps run the tests of this project by themselves after each change, or stops that.
-argument-hint: "[on|off]"
+argument-hint: "[on [your test command]|off]"
 disable-model-invocation: true
 allowed-tools: Bash(python3 *)
 ---
