@@ -99,7 +99,7 @@ class Consent(Case):
 
     def test_own_command(self):
         os.chdir(self.p); self.addCleanup(os.chdir, HOME); self.write('verify.sh', 'echo checked && python3 -m unittest discover -s tests\n'); self.assertIn('"sh verify.sh"', f.switch('on sh verify.sh')); self.assertTrue(self.ran()); self.assertEqual(f.shown(f.test_command(str(self.p))), 'sh verify.sh'); self.assertIn('sh verify.sh', f.switch(''))
-        self.write('verify.sh', 'echo other\n'); self.assertFalse(self.ran()); self.assertIn('unittest', f.switch('on')); self.assertTrue(self.ran())
+        self.write('verify.sh', 'echo other\n'); self.assertTrue(self.check()['systemMessage'].endswith('/fewer-steps:tests on sh verify.sh')); self.assertFalse(self.ran()); self.assertIn('unittest', f.switch('on')); self.assertTrue(self.ran())
 
     def test_a_changed_script_needs_a_new_yes(self):
         shutil.rmtree(self.p / 'tests'); self.write('package.json', json.dumps(dict(scripts=dict(test='node -e "1"')))); self.write('a.js', '1'); self.allow(); self.assertTrue(f.allowed(str(self.p), f.test_command(str(self.p)), 'default'))

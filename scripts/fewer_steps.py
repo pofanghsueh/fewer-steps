@@ -318,7 +318,7 @@ def check(data):
         touch(last)
         if choice(folder).get('on') is False or os.path.exists(note('any', 'asked-' + os.path.realpath(folder))): return None
         touch(note('any', 'asked-' + os.path.realpath(folder)))
-        return dict(systemMessage=f'fewer-steps can run your tests by itself after each change, which saves a step every time. To allow "{shown(command)}" in this project, type /fewer-steps:tests on')
+        return dict(systemMessage=f'fewer-steps can run your tests by itself after each change, which saves a step every time. To allow "{shown(command)}" in this project, type /fewer-steps:tests on{" " + shown(command) if command[:2] == ["sh", "-c"] else ""}')
     try: return result(folder, session, command, changed)
     finally: touch(last)
 

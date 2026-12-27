@@ -1,19 +1,19 @@
 # Fewer steps
 
-**Claude Code solves the same task in fewer steps, for less money.** [中文](README.zh-TW.md)
+**Claude Code solves the same task in fewer steps. With Opus a typical task cost 16% less, with a test for every change.** [中文](README.zh-TW.md)
 
 **Early version.** So far only tested on small and middle-sized projects, with Haiku, Sonnet and Opus, on one Pro account. If you use Max or have a large project, [please test it](#help-us-test-it). Bad results help just as much.
 
 Every step of an AI agent sends the whole conversation again. So the most expensive waste is not a long answer. It is a step that was not needed. In our tests Claude used most of its steps to look for the right place in the code and to run the tests. This plugin saves those:
 
-- **It shows Claude where to look.** With your first message, Claude gets the lines of your project that hold the words of the message, and the names in those files.
-- **It runs your tests after each change**, if you allow it. The result comes with the answer of the edit, so Claude does not need a step to ask for it, and sees a mistake at once.
-- **A short rule:** find the cause before you change anything, and stop when it works. In this version that also means [fewer new tests](#what-was-tested).
+- **It shows Claude where to look.** With each new task, Claude gets the lines of your project that hold the words of the message, the names in those files, and where their tests are. It stays silent when a message is only talk, such as "thanks" or "keep going".
+- **It runs your tests after each change**, if you allow it, also when Claude changes a file with a shell command. The result comes with the answer of the edit, so Claude does not need a step to ask for it, and sees a mistake at once.
+- **A short rule:** find the cause before you change anything, and stop when it works. Every change comes with a test that fails without it, if your project has tests.
 
 ```
 you       "After --undo my own status line is gone."
 Claude    already sees   settings.py:345: def setup(on):
-Claude    changes the line
+Claude    changes the line and adds a test
 Claude    already sees   Tests ran by themselves after this change: all pass.
 Claude    done
 ```
@@ -31,15 +31,39 @@ Then, in each project whose tests may run by themselves:
 /fewer-steps:tests on
 ```
 
+It finds the usual ways to run tests, also pytest in the `.venv` of your project. If it finds the wrong one, name your own: `/fewer-steps:tests on ./verify.sh`
+
 You need Python 3.9 or newer, on macOS or Linux. It works for Claude Code only.
 
 ## Your tests run only if you say so
 
-Tests are code, and Claude may just have changed them. So they run by themselves only if you typed the command above, or if your permission settings already let Claude run that command without a question. A deny or ask rule always wins. Claude cannot switch it on by itself. If the test script in `package.json` changes, you are asked again. `/fewer-steps:tests off` stops it. Without it, the plugin still shows Claude where to look.
+Tests are code, and Claude may just have changed them. So they run by themselves only if you typed the command above, or if your permission settings already let Claude run that command without a question. A deny or ask rule always wins. Claude cannot switch it on by itself. If the test script in `package.json` changes, or the script that you named, you are asked again. `/fewer-steps:tests off` stops it. Without it, the plugin still shows Claude where to look.
 
 Tests that failed before the change are not blamed on it. If all tests take longer than 25 seconds, only those that belong to the changed files run.
 
 ## What was tested
+
+**Version 0.2.0**, 27 December 2026, Claude Code 2.1.353, Opus 5.6, Haiku 5.5 and Sonnet 5.5. 9 tasks in Python and JavaScript that Claude could not know, such as "It seems to happen only with some sizes, but I could not find out which". A task counts as solved when hidden tests pass. The rules were written before the runs. Cost is that of a typical task, priced as if every run started with an empty cache.
+
+| | Cost | Solved | Runs with a new or changed test |
+|---|---|---|---|
+| **Opus**, nothing added | 100% | 18 of 18 | at least 15 of 18 |
+| with fewer-steps | **84%** | 18 of 18 | **18 of 18** |
+| **Haiku**, nothing added | 100% | 27 of 27 | at least 22 of 27 |
+| with fewer-steps | **76%** | **25 of 27** | 25 of 27 |
+| **Sonnet**, nothing added | 100% | 8 of 9 | at least 2 of 9 |
+| with fewer-steps | **101%** | 9 of 9 | 9 of 9 |
+
+- **It pays with Opus.** Every one of the 9 tasks was cheaper, and every run left a test that fails without the fix. As billed, with the cache that runs share, a typical task cost 78%.
+- **It does not save money with Sonnet.** Sonnet rarely writes tests by itself, and with the plugin it always does. That costs what the plugin saves. Each task ran only once.
+- **With Haiku two runs went wrong** that were right without the plugin. That can be chance, but it missed the rule that we had set. In one more run Haiku read a very large file to add a test, and that run cost over ten times as much.
+- "At least", because the files of those runs were gone and we had to count from the logs. The runs without the plugin are from the same or the day before, not from the same minutes.
+- In one long conversation with four messages (Opus, 2 runs each) we saved 11% in total and nothing on the later, small tasks.
+
+**What we do not know.** These were small and middle-sized projects with fast tests, one task per conversation, and Claude solved nearly all of them anyway. So we cannot say how the plugin does on really hard tasks or in very large projects. Go, Rust and other languages are supported but were not tested with Claude.
+
+<details>
+<summary>Results of version 0.1.0, also against ponytail</summary>
 
 26 and 27 December 2026, Claude Code 2.1.353. 32 tasks that Claude could not know, such as "It seems to happen only with some sizes, but I could not find out which". A task counts as solved when hidden tests pass. The rules were written before each round. This is the last round, with 9 new tasks in Python and JavaScript, each run 3 times with Haiku, once with Sonnet and twice with Opus:
 
@@ -54,7 +78,7 @@ Tests that failed before the change are not blamed on it. If all tests take long
 | **Opus 5.6**, nothing added | 18 of 18 | 100% | 100% | 6.5 |
 | with fewer-steps | **18 of 18** | **72%** | 72% | 4.4 |
 
-- **With the plugin Claude wrote fewer tests of its own, so part of the saving is work that was left out.** We saw this only after we published. Opus added new tests in 12 of 18 runs without the plugin and in 5 of 18 with it, Haiku in 16 of 27 and in none, Sonnet in 2 of 9 and in none. The hidden tests do not notice this. The cause is our rule to do nothing extra. We are working on a version that asks for a test with every change. Until then, ask for tests if you want them.
+- **With the plugin Claude wrote fewer tests of its own, so part of the saving is work that was left out.** We saw this only after we published. Opus added new tests in 12 of 18 runs without the plugin and in 5 of 18 with it, Haiku in 16 of 27 and in none, Sonnet in 2 of 9 and in none. The hidden tests do not notice this. The cause is our rule to do nothing extra. Version 0.2.0 asks for a test with every change.
 - **Expect the typical task, not the total.** In the total for Haiku, two very expensive runs without the plugin make the saving look larger than it is.
 - With Opus every one of the 9 tasks was cheaper, by 13 to 48%. Fixing mistakes mostly saved more than adding features. Claude read half as much code. ponytail was not tested with Opus.
 - Over all rounds 115 of 126 runs without the plugin were solved, and 116 of 126 with it. The first two rounds used a prototype.
@@ -62,7 +86,7 @@ Tests that failed before the change are not blamed on it. If all tests take long
 - Part of each price is the same with and without the plugin: the system prompt of Claude Code, about a quarter of the price with Opus. In a longer conversation that part is smaller, but the plugin only shows the way for the first task.
 - [ponytail](https://github.com/DietrichGebert/ponytail) mainly makes Claude write less code. Our tasks need little code, so they do not show its strength.
 
-**What we do not know.** These were small and middle-sized projects with fast tests, one task per conversation, and Claude solved nearly all of them anyway. So we cannot say how the plugin does on really hard tasks, in long conversations, or in very large projects. Go, Rust and other languages are supported but were not tested with Claude.
+</details>
 
 ## Help us test it
 
@@ -79,9 +103,8 @@ It asks before it starts, because it uses your limit: 4 runs of the task, or 2 w
 ## Limits
 
 - The map finds words. If your message and the code use different words, it helps less.
-- It is sent once, with the first task of a session, and has at most about 6,000 characters.
+- It has at most about 6,000 characters with the first task and 1,500 with each later one. For small tasks late in a conversation we saw no saving, because Opus needed only about 3 steps anyway.
 - With no tests, or with tests that need a server, only the map helps.
-- Tests are not started after changes that Claude makes with a shell command.
 
 ## Tests
 
