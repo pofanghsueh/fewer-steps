@@ -46,6 +46,12 @@ class Map(Case):
         for i in range(1500): self.write(f'big/m{i}.py', f'def function_{i}(price):\n    return price\n' * 40)
         start = time.time(); t = self.map('fix the total price of function_77'); self.assertLess(time.time() - start, 6); self.assertLess(len(t), f.MAP_SIZE + 2500); self.assertIn('more', t)
 
+    def test_a_long_report_that_names_a_function(self):
+        for i in range(30): self.write(f'other/m{i}.py', f'# nothing here changes whenever somebody reports something\ndef helper_{i}(value):\n    return emptyBasket(value)\n')
+        t = self.map('Hello, somebody reports that nothing here changes whenever they call `shop.total_price(basket)`.\n```\nemptyBasket()\ntotal_price([1])\n```\nWe would like something better here.')
+        self.assertIn('Defined here, and named in the message:\nshop/cart.py:2: def total_price', t); self.assertNotIn('# nothing here', t); self.assertLess(t.index('def total_price'), t.index('def emptyBasket'))
+
+    def test_a_name_that_is_nowhere(self): self.assertNotIn('Defined here', self.map('the total price from `some_function()` is wrong'))
     def test_no_code(self): shutil.rmtree(self.p); self.p.mkdir(); self.write('notes.md', 'total price'); self.assertIsNone(self.map('fix the total price'))
 
 

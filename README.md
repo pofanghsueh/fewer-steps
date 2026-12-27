@@ -1,8 +1,8 @@
 # Fewer steps
 
-**Claude Code solves the same task in fewer steps. With Opus a typical task cost 16% less, with a test for every change.** [中文](README.zh-TW.md)
+**Claude Code solves the same task in fewer steps. On real bugs of six well-known projects Opus 5.6 cost 25% less, and solved as many.** [中文](README.zh-TW.md)
 
-**Early version.** So far only tested on small and middle-sized projects, with Haiku, Sonnet and Opus, on one Pro account. If you use Max or have a large project, [please test it](#help-us-test-it). Bad results help just as much.
+**Early version.** So far tested with Opus, Haiku and Sonnet on one Pro account. We recommend it for Opus. If you use Max or have a large project, [please test it](#help-us-test-it). Bad results help just as much.
 
 Every step of an AI agent sends the whole conversation again. So the most expensive waste is not a long answer. It is a step that was not needed. In our tests Claude used most of its steps to look for the right place in the code and to run the tests. This plugin saves those:
 
@@ -43,6 +43,28 @@ Tests that failed before the change are not blamed on it. If all tests take long
 
 ## What was tested
 
+### Real bugs of real projects
+
+**Version 0.2.1**, 27 December 2026, Claude Code 2.1.353, Opus 5.6. We took one bug from each of six open-source projects, fixed after 1 November 2026, so that Claude could not know the answer. Claude got the text of the issue and the project as it was before the fix. Each bug ran twice with and twice without the plugin, both at the same time. The bugs were chosen by rules that were written before.
+
+| | Cost with fewer-steps | Solved without | Solved with |
+|---|---|---|---|
+| [NetworkX 8979](https://github.com/networkx/networkx/pull/8979) | 68% | 2 of 2 | 2 of 2 |
+| [SQLGlot 9687](https://github.com/tobymao/sqlglot/pull/9687) | 68% | 2 of 2 | 2 of 2 |
+| [isort 2856](https://github.com/PyCQA/isort/pull/2856) | 71% | 2 of 2 | 2 of 2 |
+| [Marked 4409](https://github.com/markedjs/marked/pull/4409) (JavaScript) | 78% | 2 of 2 | 2 of 2 |
+| [Pylint 11979](https://github.com/pylint-dev/pylint/pull/11979) | 84% | 2 of 2 | 2 of 2 |
+| [Black 5922](https://github.com/psf/black/pull/5922) | 99% | 2 of 2 | 2 of 2 |
+| **Typical (median)** | **75%** | **12 of 12** | **12 of 12** |
+
+- **Solved** means that the tests of the real fix pass, and all tests that passed before. We left out tests for things that the issue does not mention.
+- Claude needed 8.6 steps instead of 13.2, and 3.7 minutes instead of 5.5. All 24 runs left a test that fails without the fix, with and without the plugin.
+- **It did not save money on the hardest bug**, the one of Black. There Claude read as much code with the plugin as without it. In the other five it read less.
+- One Pylint run with the plugin was first counted as wrong. A test of Pylint fails at random when many copies run at the same time, also without any change. We ran it again, and it passed.
+- Prices are counted as if every run started with an empty cache. As billed, the typical cost was 73%. In total it was 80% (range 71 to 90%).
+
+### Small tasks, also with Haiku and Sonnet
+
 **Version 0.2.0**, 27 December 2026, Claude Code 2.1.353, Opus 5.6, Haiku 5.5 and Sonnet 5.5. 9 tasks in Python and JavaScript that Claude could not know, such as "It seems to happen only with some sizes, but I could not find out which". A task counts as solved when hidden tests pass. The rules were written before the runs. Cost is that of a typical task, priced as if every run started with an empty cache.
 
 | | Cost | Solved | Runs with a new or changed test |
@@ -60,7 +82,7 @@ Tests that failed before the change are not blamed on it. If all tests take long
 - "At least", because the files of those runs were gone and we had to count from the logs. The runs without the plugin are from the same or the day before, not from the same minutes.
 - In one long conversation with four messages (Opus, 2 runs each) we saved 11% in total and nothing on the later, small tasks.
 
-**What we do not know.** These were small and middle-sized projects with fast tests, one task per conversation, and Claude solved nearly all of them anyway. So we cannot say how the plugin does on really hard tasks or in very large projects. Go, Rust and other languages are supported but were not tested with Claude.
+**What we do not know.** Six bugs are few, and Claude solved all of them without the plugin too. So we cannot say whether it helps or hurts on tasks that Claude often fails. All tests of these projects ran in less than a minute, with one task per conversation. Go, Rust and other languages are supported but were not tested with Claude.
 
 <details>
 <summary>Results of version 0.1.0, also against ponytail</summary>
