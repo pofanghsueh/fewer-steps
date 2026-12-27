@@ -86,6 +86,14 @@ def named(message, code):
     return list(out)
 
 
+def spoken_names(message):
+    """The names of functions and classes in the message: `name`, name(), package.name, some_name, SomeName."""
+    out = collections.OrderedDict()
+    for w in re.findall(r'[A-Za-z_$][\w$]*(?=\()|(?<=[\w)]\.)[A-Za-z_]\w+|(?<=`)[A-Za-z_]\w+(?=`)|\b[A-Za-z]\w*_\w+|\b[A-Z]?[a-z0-9]+[A-Z]\w+', message):
+        if len(w) >= 4: out[w] = 1
+    return list(out)
+
+
 def uses(name, text, code):
     """The project's own files that a Python or JavaScript file imports."""
     here, ends = os.path.dirname(name), ['.py', '/__init__.py'] if name.endswith('.py') else ['', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.svelte', '/index.ts', '/index.tsx', '/index.js']; paths = []
@@ -121,7 +129,16 @@ def make_map(folder, message, tests_run, later=False, read=()):
         if os.path.isfile(path) and os.path.getsize(path) < 400_000: text[n] = text_of(folder, n).splitlines()
     text = {n: lines for n, lines in text.items() if lines}; words = [w for w in words_in(message) if not later or w not in TALK]; said = [n for n in said if n in text]
     if not text or not words: return ''
-    low = {n: '\n'.join(lines).lower() for n, lines in text.items()}; weight = collections.defaultdict(float); hits = 0
+    whole = {n: '\n'.join(lines) for n, lines in text.items()}; defined = collections.defaultdict(list); parts = set(); is_test = re.compile(r'(^|/)tests?/|(^|/)test_|[._]test\.|\.spec\.|(^|/)(docs?|examples?|benchmarks?)/')
+    for n, lines in text.items():
+        if is_test.search(n): continue
+        for i, line in enumerate(lines, 1):
+            m = NAME.match(line)
+            if m: defined[m[1]].append((n, i)); parts.add(m[1].lower()); parts.update(re.split(r'[_$]+', re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '_', m[1]).lower()))
+    used = lambda w: sum(w in t for t in whole.values()); known = [w for w in spoken_names(message) if 0 < len(defined.get(w, ())) <= 3 and not later]
+    known = [place for w in sorted(known, key=lambda w: used(w) > len(text) / 10) for place in defined[w]][:12]   # what the whole project uses says less about the place
+    if known: words = [w for w in words if w in parts or not w.isascii()]   # in a long report most words are only English
+    low = {n: t.lower() for n, t in whole.items()}; weight = collections.defaultdict(float); hits = 0
     for w in words:
         found = [(n, i) for n, t in low.items() if w in t for i, line in enumerate(t.split('\n'), 1) if w in line] if sum(t.count(w) for t in low.values()) <= EVERYWHERE * 3 else []
         if 0 < len(found) <= EVERYWHERE:
@@ -134,19 +151,22 @@ def make_map(folder, message, tests_run, later=False, read=()):
     if later: out.append('Places in the project for this message, as the files are now:')
     elif command and tests_run: out.append(f'After every change of the code the tests run by themselves ({shown(command)}), and you see the result with the answer of the edit or the command. Do not run them again.')
     elif command: out.append(f'The tests run with: {shown(command)}')
-    sizes = sorted(text.items(), key=lambda x: -len(x[1])); more = f', and {len(code) - 25} more' if len(code) > 25 else ''; count = lambda n: f'{n} ({len(text[n])} lines)'
-    if not later: out.append(f'The project has {len(names)} files. Code: ' + ', '.join(count(n) for n, _ in sizes[:25]) + more)
+    sizes = sorted(text.items(), key=lambda x: -len(x[1])); show = 8 if known else 25; more = f', and {len(code) - show} more' if len(code) > show else ''; count = lambda n: f'{n} ({len(text[n])} lines)'
+    if not later: out.append(f'The project has {len(names)} files. Code: ' + ', '.join(count(n) for n, _ in sizes[:show]) + more)
     define = lambda n: [(m[1], i) for i, line in enumerate(text[n], 1) for m in [NAME.match(line)] if m and (len(line) - len(line.lstrip()) < 5)]
     if said:   # what the named files import is worth a look if two of them do, or if it defines something that the message mentions
         times = collections.Counter(q for n in said for q in uses(n, '\n'.join(text[n]), text) if q not in said and q not in read); spoken = set(words)
         near = sorted((q for q in times if times[q] > 1 or any(d.lower() in spoken for d, _ in define(q))), key=lambda q: -times[q])[:8]
         out.append(('Named in the message: ' if not papers else 'Named in the message or in the files it names: ') + ', '.join(count(n) for n in said[:12]) + ('. They use: ' + ', '.join(count(n) for n in near) if near else ''))
+    if known: out.append('Defined here, and named in the message:\n' + '\n'.join(f'{n}:{i}: {text[n][i - 1].strip()[:150]}' for n, i in known))
     value = collections.Counter()
     for (n, _), v in weight.items(): value[n] += v
+    for k, (n, _) in enumerate(known): value[n] += 3 / (k + 1)
     own = tests_of(said[:6] or [n for n, _ in value.most_common(3)], text)
     if own: out.append(('Tests of these files: ' if said else 'Tests of the most likely files: ') + ', '.join(count(n) for n in own if n in text))
     best = sorted(weight, key=lambda p: -weight[p])
     if said: best = [p for p in best if p[0] in said or p[0] in near][:10] + [p for p in best if p[0] not in said and p[0] not in near][:4]
+    elif known: near = {n for n, _ in known}; best = [p for p in best if p[0] in near and p not in known][:10] + [p for p in best if p[0] not in near][:4]
     best = best[:10 if later else 22]
     if best: out.append('Lines with words from the message:\n' + '\n'.join(f'{n}:{i}: {text[n][i - 1].strip()[:100 if later else 150]}' for n, i in sorted(best)))
     for n in said[:6] or [n for n, _ in value.most_common(2 if later else 6)] or ([n for n, _ in sizes[:6]] if len(code) <= 12 else []):
