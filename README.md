@@ -8,7 +8,7 @@ Every step of an AI agent sends the whole conversation again. So the most expens
 
 - **It shows Claude where to look.** With your first message, Claude gets the lines of your project that hold the words of the message, and the names in those files.
 - **It runs your tests after each change**, if you allow it. The result comes with the answer of the edit, so Claude does not need a step to ask for it, and sees a mistake at once.
-- **A short rule:** find the cause before you change anything, and stop when it works.
+- **A short rule:** find the cause before you change anything, and stop when it works. In this version that also means [fewer new tests](#what-was-tested).
 
 ```
 you       "After --undo my own status line is gone."
@@ -54,6 +54,7 @@ Tests that failed before the change are not blamed on it. If all tests take long
 | **Opus 5.6**, nothing added | 18 of 18 | 100% | 100% | 6.5 |
 | with fewer-steps | **18 of 18** | **72%** | 72% | 4.4 |
 
+- **With the plugin Claude wrote fewer tests of its own, so part of the saving is work that was left out.** We saw this only after we published. Opus added new tests in 12 of 18 runs without the plugin and in 5 of 18 with it, Haiku in 16 of 27 and in none, Sonnet in 2 of 9 and in none. The hidden tests do not notice this. The cause is our rule to do nothing extra. We are working on a version that asks for a test with every change. Until then, ask for tests if you want them.
 - **Expect the typical task, not the total.** In the total for Haiku, two very expensive runs without the plugin make the saving look larger than it is.
 - With Opus every one of the 9 tasks was cheaper, by 13 to 48%. Fixing mistakes mostly saved more than adding features. Claude read half as much code. ponytail was not tested with Opus.
 - Over all rounds 115 of 126 runs without the plugin were solved, and 116 of 126 with it. The first two rounds used a prototype.
